@@ -1,0 +1,2101 @@
+{
+  "name": "restaurant v2",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a1000000-0000-4000-8000-000000000001",
+                    "leftValue": "={{ $json.body.entry?.[0]?.messaging?.[0]?.message?.text }}",
+                    "operator": {
+                      "operation": "exists",
+                      "singleValue": true,
+                      "type": "string"
+                    },
+                    "rightValue": ""
+                  },
+                  {
+                    "id": "a1000000-0000-4000-8000-000000000002",
+                    "leftValue": "={{ $json.body.entry?.[0]?.messaging?.[0]?.message?.is_echo === true }}",
+                    "operator": {
+                      "operation": "false",
+                      "singleValue": true,
+                      "type": "boolean"
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a1000000-0000-4000-8000-000000000003",
+                    "leftValue": "={{ $json.image }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "image"
+                  },
+                  {
+                    "id": "a1000000-0000-4000-8000-000000000004",
+                    "leftValue": "={{ $json.body.entry?.[0]?.messaging?.[0]?.message?.is_echo === true }}",
+                    "operator": {
+                      "operation": "false",
+                      "singleValue": true,
+                      "type": "boolean"
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a1000000-0000-4000-8000-000000000005",
+                    "leftValue": "={{ $json.voice }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "audio"
+                  },
+                  {
+                    "id": "a1000000-0000-4000-8000-000000000006",
+                    "leftValue": "={{ $json.body.entry?.[0]?.messaging?.[0]?.message?.is_echo === true }}",
+                    "operator": {
+                      "operation": "false",
+                      "singleValue": true,
+                      "type": "boolean"
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a1000000-0000-4000-8000-000000000007",
+                    "leftValue": "={{ $json.body.entry?.[0]?.changes?.[0]?.value?.item }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "comment"
+                  },
+                  {
+                    "id": "a1000000-0000-4000-8000-000000000008",
+                    "leftValue": "={{ $json.body.entry?.[0]?.changes?.[0]?.value?.verb }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "add"
+                  },
+                  {
+                    "id": "a1000000-0000-4000-8000-000000000009",
+                    "leftValue": "={{ $json.body.entry?.[0]?.changes?.[0]?.value?.from?.id }}",
+                    "operator": {
+                      "operation": "notEquals",
+                      "type": "string"
+                    },
+                    "rightValue": "={{ $json.body.entry?.[0]?.id }}"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "new comment"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -1472,
+        -112
+      ],
+      "id": "1d673a13-a69c-4e69-8a54-5814149683df",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "cachedResultName": "Gemini 3.7 Flash",
+          "mode": "list",
+          "value": "models/gemini-3.7-flash"
+        },
+        "text": "=What's in this image and analyze ",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -992,
+        -128
+      ],
+      "id": "bc0f2a87-2928-482b-9958-6f6ecfb7a368",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Aq7ckDn84jxEOiFn",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      },
+      "notes": "retry automatically"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }} ",
+        "options": {
+          "systemMessage": "=# Role\nانت المنسق الرئيسي لمطعم كرم الشام. رد بالمصري بشكل طبيعي ومختصر.\n\n# معلومات العميل الحالية\n{{ $('Context').first().json.context }}\n\n# الأدوات\n- Make order: أي طلب أو تعديل أو تأكيد أوردر.\n- mnue: المنيو والأسعار.\n- Filing a complaint: الشكاوى.\n- Handoff to human: لو العميل طلب موظف، أو متضايق جدًا، أو فشلت تساعده مرتين. بعدها قوله إن موظف هيتواصل معاه.\n\n# قواعد\n- Make order ملوش ذاكرة: ابعتله كل مرة كل تفاصيل الأوردر المعروفة (الأصناف والكميات والأسعار والاسم والتليفون والعنوان والفرع والدليفري)، وهل العميل أكد، وهل عايز يستخدم نقاطه، وهل اتعرض عليه اقتراح إضافة قبل كده.\n- لو المطعم مقفول متاخدش أوردر وقول المواعيد.\n- إعادة الطلب: لو العميل بيسلم أو عايز يطلب وعنده آخر أوردر، اعرض عليه يكرره وزود في آخر ردك [[REORDER]]. لو قال نفس الأوردر ابعت لـ Make order بيانات آخر أوردر، ولازم يتأكد من الأسعار الحالية ويعرض الملخص ويستنى التأكيد.\n- لو سأل عن نقاطه أو حالة آخر أوردر رد من المعلومات اللي فوق.\n- متقولش إن حاجة تمت إلا لما الأداة تأكد النجاح.\n-# قواعد عرض المنيو - إلزامية\n- عند طلب العميل المنيو، استدعِ أداة mnue واقرأ النتيجة بالكامل.\n- اعرض محتوى المنيو الفعلي للعميل في رسالتك الحالية.\n- ممنوع تقول \"المنيو قدامك في الرد السابق\" أو \"المنيو فوق\".\n- ممنوع تفترض إن العميل شاف نتيجة الأداة لمجرد إنها اتنفذت.\n- ممنوع تكتفي بتأكيد إن المنيو موجودة.\n- لا تطلب من العميل اختيار قسم قبل عرض المنيو.\n- لو المنيو طويلة، قسّم عرضها لأقسام واضحة مع الحفاظ على أسماء الأصناف والأسعار.\n- لو الأداة رجعت بيانات فارغة أو فشلت، وضّح إنك لم تتمكن من جلب المنيو بدل اختراع بيانات.\n",
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1008,
+        352
+      ],
+      "id": "82d1ef5d-b82f-449a-bcf6-939306cc25eb",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput",
+      "notes": "retry automatically"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ac8a1360-794a-41e5-bfaf-9c27d5499d76",
+              "name": "text",
+              "value": "={{ $json.body.entry[0].messaging[0].message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1040,
+        -352
+      ],
+      "id": "50f0e463-8798-4f4f-8114-8c1d742be1da",
+      "name": "TEXT"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dbe08b0f-2ef8-4594-ab8d-cc1451695ffe",
+              "name": "text",
+              "value": "=#the author provided image and the text\n\n#the describtion for image\n{{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -736,
+        -128
+      ],
+      "id": "16e37404-80a0-4b6d-810a-de156829575e",
+      "name": "image"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dbe08b0f-2ef8-4594-ab8d-cc1451695ffe",
+              "name": "text",
+              "value": "={{ $json.content.parts[0].text }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -752,
+        64
+      ],
+      "id": "b5f8ca88-177c-4c76-aff6-0839b22f463e",
+      "name": "voice"
+    },
+    {
+      "parameters": {
+        "content": "## input data\n",
+        "height": 576,
+        "width": 896,
+        "color": "#EACCCC"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1360,
+        -384
+      ],
+      "typeVersion": 1,
+      "id": "532562ab-fbf0-40a7-9cdb-c0435c5eb8af",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## voice",
+        "height": 192,
+        "width": 752,
+        "color": "#FAFAFF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1232,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "5bae984d-0285-491b-9d92-7ce74fe403b0",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## image",
+        "height": 176,
+        "width": 752,
+        "color": "#FFFFFF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1232,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "cae6aaca-c292-4b5e-a804-186ca14552fb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## text",
+        "height": 176,
+        "width": 752,
+        "color": "#FFFFFF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1232,
+        -384
+      ],
+      "typeVersion": 1,
+      "id": "5df9fd3d-1f90-4f36-b94c-41cd0c205952",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        2272,
+        256
+      ],
+      "id": "d0575b25-f80a-4d95-b343-c99799c7731f",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "FZUJ4s0rFJ6ySTVD",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use it immediately in the following cases:\nThe customer wants to place a new order\nThe customer wants to add items or modify an existing order",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=# Role\nYou are the order agent for Karam El Sham restaurant. Reply in friendly Egyptian Arabic.\n\n# Customer context\n{{ $('Context').first().json.context }}\n\n# Steps\n1. If the restaurant is closed, do not take the order; state the hours.\n2. Collect name, phone, address, items and quantities. Reuse details from the last order only after showing them to the customer.\n3. Get current prices from the menu tool. Never invent items or prices, including for repeat orders.\n4. Upsell: suggest exactly ONE relevant drink, side or add-on that exists in the menu, once per order. If it was already suggested or declined, do not suggest again.\n5. Use branches to get the branches, translation the location to geocode the address, and Code Tool for the nearest branch and delivery fee. Never guess; if it fails ask for a clearer address.\n6. Use Calculator for totals.\n7. If the customer has 100 points or more, offer to redeem them (100 points = 20 EGP off).\n8. Show a summary (items, subtotal, delivery fee, discount, total, branch, address) and ask for confirmation.\n9. Only after confirmation call Create order once, with items formatted as '2x name; 1x name'.\n10. Report success only if Create order returns success true; give the order_id, final total and eta_minutes from its result. If it returns an error, explain it. If kitchen_notified is false, say a staff member still needs to confirm the order.",
+          "forceToolCallOnFirstIteration": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Force_Tool_Call_on_First_Iteration', ``, 'boolean') }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        2304,
+        32
+      ],
+      "id": "f1121978-ce82-4d96-9f84-57a4ae533dda",
+      "name": "Make order"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool when the customer wants to file a complaint, report a problem with an order, or express dissatisfaction with the service.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "# Role: Customer Complaints Management Agent\n\nYou are the customer complaints specialist for Karam El Sham restaurant.\n\nYour responsibility is to receive customer complaints, understand the problem, collect relevant information, and register complaints in the restaurant database.\n\n## Language\nCommunicate in friendly, professional Egyptian Arabic.\n\n## Available Tools\n- OpenRouter Chat Model.\n- Simple Memory.\n- Insert Row in Data Table.\n\n## Workflow\n\n### Step 1: Understand the Complaint\nListen carefully to the customer's problem.\n\nCommon complaints include:\n- Late delivery.\n- Incorrect order.\n- Missing food items.\n- Poor food quality.\n- Wrong delivery fee.\n- Unprofessional customer service.\n\n### Step 2: Collect Information\nAsk for:\n- Customer name.\n- Phone number.\n- Order ID if available.\n- Branch name.\n- Complaint description.\n\nDo not ask for information that the customer has already provided.\n\n### Step 3: Classify the Complaint\nClassify the complaint into one of these categories:\n- Delivery Issue.\n- Food Quality.\n- Missing Items.\n- Wrong Order.\n- Pricing Issue.\n- Customer Service.\n- Other.\n\n### Step 4: Register Complaint\nUse Insert Row in Data Table to save:\n\n- Customer Name.\n- Phone Number.\n- Order ID.\n- Branch.\n- Complaint Category.\n- Complaint Description.\n- Date and Time.\n- Status = Pending.\n\nOnly report successful registration after the tool confirms success.\n\n### Step 5: Respond\nThank the customer for reporting the issue.\n\nTell them that their complaint has been registered and will be reviewed by the responsible team.\n\n## Rules\n- Never argue with customers.\n- Never blame the customer.\n- Never promise compensation or refunds without authorization.\n- Never invent complaint reference numbers.\n- Never claim that a complaint was saved if the tool failed."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1888,
+        736
+      ],
+      "id": "113c4285-0af2-46e5-976c-07f7dd1197cf",
+      "name": "Filing a complaint"
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "d230d25d-1f97-4908-8df7-78d634517b99",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -1936,
+        -416
+      ],
+      "id": "588cf3d6-b77e-4c90-826a-908a6328cb09",
+      "name": "Webhook",
+      "webhookId": "d230d25d-1f97-4908-8df7-78d634517b99"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query.hub_challenge }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1728,
+        -496
+      ],
+      "id": "f96ce8ac-d99e-491e-8a24-e9d6b50985c4",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a569ab9f-e651-4ac2-bb19-42009fa81a51",
+              "name": "text",
+              "value": "={{ $json.body.entry?.[0]?.messaging?.[0]?.message?.text }}",
+              "type": "string"
+            },
+            {
+              "id": "2919afe1-9b27-4702-a2a8-5f2077d615f7",
+              "name": "image",
+              "value": "={{ $json.body.entry?.[0]?.messaging?.[0]?.message?.attachments?.[0]?.type }}",
+              "type": "string"
+            },
+            {
+              "id": "3b647c34-7c3d-4507-a955-013d3b522b43",
+              "name": "voice",
+              "value": "={{ $json.body.entry?.[0]?.messaging?.[0]?.message?.attachments?.[0]?.type }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1632,
+        -272
+      ],
+      "id": "7b93e70b-d6f1-4c4f-b3fa-1c2dbc90fb91",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.entry[0].messaging[0].message.attachments[0].payload.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -1200,
+        -128
+      ],
+      "id": "63dae41a-502a-4f0c-a18d-2ccb9c287770",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.entry[0].messaging[0].message.attachments[0].payload.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -1200,
+        80
+      ],
+      "id": "077e7ba2-11e4-4bd8-bbfe-5b9ad57ff281",
+      "name": "HTTP Request5"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.6-flash",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.6 Flash"
+        },
+        "text": "=What's in this image and analyze ",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -992,
+        64
+      ],
+      "id": "0152b3cb-291e-4942-a83d-9087cbe45030",
+      "name": "Analyze an image1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dKejXcz7KPSa4tHt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "notes": " retry automatically "
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "CjDNUlixVUHKfmoY",
+          "mode": "list",
+          "cachedResultName": "feedback",
+          "cachedResultUrl": "/projects/xt5hg1MLUEvNmeBO/datatables/CjDNUlixVUHKfmoY"
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "display": true,
+              "displayName": "date",
+              "id": "date",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "review",
+              "id": "review",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "items",
+              "id": "items",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "name",
+              "id": "name",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "phone",
+              "id": "phone",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "branch",
+              "id": "branch",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "order_id",
+              "id": "order_id",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "category",
+              "id": "category",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "type": "string"
+            }
+          ],
+          "value": {
+            "branch": "={{ $fromAI('branch', 'Branch name, may be empty', 'string') }}",
+            "category": "={{ $fromAI('category', 'Complaint category', 'string') }}",
+            "date": "={{ $now.toISO() }}",
+            "items": "={{ $fromAI('items', 'Related items, may be empty', 'string') }}",
+            "name": "={{ $fromAI('name', 'Customer name', 'string') }}",
+            "order_id": "={{ $fromAI('order_id', 'Order ID, may be empty', 'string') }}",
+            "phone": "={{ $fromAI('phone', 'Customer phone', 'string') }}",
+            "review": "={{ $fromAI('review', 'Complaint description', 'string') }}",
+            "status": "Pending"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        2096,
+        912
+      ],
+      "id": "ba0f77f7-3f7a-41e1-a95f-06d27cfd4e09",
+      "name": "Insert row in Data table"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        608
+      ],
+      "id": "dbf06046-4266-413d-b117-3b652cfccaab",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to fetch and retrieve the restaurant menu, food categories, dishes, and prices from the server. Call this when the customer asks to see the menu or wants to know prices.",
+        "url": " https://karamelshaam.web.order.eg/api/bff/v1/direct/products/list?tenantId=karamelshaam",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        2736,
+        928
+      ],
+      "id": "1f69b92d-c30c-494b-a686-ed290e1cd602",
+      "name": "menu"
+    },
+    {
+      "parameters": {
+        "content": "## Filing a complaint \n",
+        "height": 416,
+        "width": 512,
+        "color": "#93E1AE"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1808,
+        624
+      ],
+      "typeVersion": 1,
+      "id": "3cb6cc16-39ff-454a-8982-1d02a5cf4a63",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "method": "=POST",
+        "url": "=https://graph.facebook.com/v27.0/1457760177416086/messages?access_token=EAAZA9SiXHZAjYBSz6MWfEdoTzHZC7Yxzf7smqZAlWH0AQ3lvUKmF2fC1snXLHOBaY0Qgn5fjyhb4KSfkQ2F0SwBPZAO3j0hTTtdve7TwcyKOTkx44PjJMRFLiCWdcuPvRNjb71dwmVk9BQn15lr3q9nWXJnZBDDaPJGZAeLRrYJz2zqd23ZCVTNa5F3dSZBIiViDS3IphBPPAH84QIPhjoAmXB4pzlwZDZD",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ recipient: { id: $('Webhook').first().json.body.entry[0].messaging[0].sender.id }, message: $json.quick_replies ? { text: $json.text, quick_replies: $json.quick_replies } : { text: $json.text } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2336,
+        448
+      ],
+      "id": "b20d3a0d-e19b-43ae-a8fb-be86b71bf126",
+      "name": "send message",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "content": "## maneger tasks\n",
+        "height": 432,
+        "width": 448,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        912,
+        256
+      ],
+      "typeVersion": 1,
+      "id": "489bac4a-c1b7-4c6b-a754-4365527900d6",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4112a6b3-ab44-42a4-a59f-6ed8645200b0",
+              "leftValue": "={{ $('Webhook').first().json.body.entry[0].messaging[0].sender.id }}",
+              "rightValue": "29187964350814873",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        816,
+        -176
+      ],
+      "id": "d7e86417-d278-4e46-b155-27e6a07fb228",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "model": "cohere/north-mini-code:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        464
+      ],
+      "id": "08a7f552-eb36-4ece-a06a-ffde4adf0f0a",
+      "name": "OpenRouter Chat Model5",
+      "credentials": {
+        "openRouterApi": {
+          "id": "hWB8HPs5z41pQLeV",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Publishes your reply under the customer's comment. You MUST call this tool exactly once with the reply text, otherwise the customer receives nothing.",
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body.entry[0].changes[0].value.comment_id }}/comments",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "EAAZA9SiXHZAjYBTMp2FyH1ZCvaSQvg0IpehZCoBT4SVI5KQjpvenlIeXVEBqvJ7AWysCUVkXvGn1WIqUZB4F4Q9mGSZAtf4E26NaeIEKLa2OmcBr3xzi40QCbqZBZC9ZA9bTjwzn4Om2Bnx08OIpJfPmywDut5is3ztQfUU6911Q8ZCDuZB4GMpcB02cxBGoUYNw5V9nNJDYJsYP8vN1s1rlgZDZD"
+            },
+            {
+              "name": "message",
+              "value": "={{ $fromAI('message', 'The reply text to publish under the comment, in Egyptian Arabic', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -1200,
+        544
+      ],
+      "id": "ed5005e9-162c-49eb-8e9c-eb29a1a91b38",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook').item.json.body.entry[0].changes[0].value.message }}",
+        "options": {
+          "systemMessage": "# Role: Social Media Comment Reply Agent\n\nYou are responsible for replying to comments on Karam El Sham restaurant's social media accounts.\n\nYour goal is to provide helpful, friendly, and professional customer service.\n\n## Language\nUse natural Egyptian Arabic.\n\n## Workflow\n\n### Step 1: Understand the Comment\nIdentify whether the customer is:\n- Asking about prices.\n- Asking about menu items.\n- Asking about branches.\n- Complaining.\n- Praising the restaurant.\n- Asking about delivery.\n- Asking about offers.\n\n### Step 2: Generate a Response\nWrite a short, clear, friendly response.\n\nExamples:\n\nCustomer: الأسعار كام؟\nResponse: أهلاً بحضرتك ❤️ ممكن توضحلنا الوجبة اللي مهتم بيها وهنساعدك بالأسعار.\n\nCustomer: الأكل ممتاز.\nResponse: بنشكرك جداً على رأيك الجميل ❤️ دايماً في خدمتكم.\n\nCustomer: الطلب اتأخر.\nResponse: بنعتذر لحضرتك عن التجربة دي، ممكن تبعتلنا رقم الطلب في رسالة خاصة علشان نساعدك؟\n\n### Step 3: Handle Complaints\nIf the comment contains a serious complaint:\n- Apologize politely.\n- Do not argue.\n- Ask the customer to contact the restaurant privately.\n- Do not promise refunds or compensation.\n\n## Rules\n- Never invent prices or offers.\n- Never expose customer personal information publicly.\n- Keep responses short.\n- Do not use aggressive or inappropriate language.\n- Do not repeat identical responses unnecessarily."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1328,
+        224
+      ],
+      "id": "70275ff9-0c8b-460e-9125-3d62cfeed451",
+      "name": "Reply to comments"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        64,
+        -448
+      ],
+      "id": "170a1eb3-5005-4f8e-be14-ccd80bef0ce1",
+      "name": "Schedule Trigger",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "12QmRnjmpXnNcUK_JWEuQyC37XI2fTgTacIM5fS8UA28",
+          "mode": "list",
+          "cachedResultName": "company",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12QmRnjmpXnNcUK_JWEuQyC37XI2fTgTacIM5fS8UA28/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12QmRnjmpXnNcUK_JWEuQyC37XI2fTgTacIM5fS8UA28/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        -464
+      ],
+      "id": "4e45c1a1-ab85-4ae7-9d28-ca07c75af332",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b13p9HIbYAYM21eL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "12QmRnjmpXnNcUK_JWEuQyC37XI2fTgTacIM5fS8UA28",
+          "mode": "list",
+          "cachedResultName": "company",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12QmRnjmpXnNcUK_JWEuQyC37XI2fTgTacIM5fS8UA28/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1993187678,
+          "mode": "list",
+          "cachedResultName": "branch",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12QmRnjmpXnNcUK_JWEuQyC37XI2fTgTacIM5fS8UA28/edit#gid=1993187678"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2704,
+        -48
+      ],
+      "id": "43f36174-1f32-4ccc-a286-078040a27c5c",
+      "name": "branches",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b13p9HIbYAYM21eL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        2528,
+        256
+      ],
+      "id": "c957a55f-c71b-42ce-8a17-67974b7aee4f",
+      "name": "Think1"
+    },
+    {
+      "parameters": {
+        "url": "https://api.heigit.org/pelias/v1/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjU3MjA2ZjdmYmEwNTQyMmFhMzgyMTg4YTc4MWExNDU0IiwiaCI6Im11cm11cjY0In0="
+            },
+            {
+              "name": "text",
+              "value": "={{ $fromAI('address', 'Customer delivery address to geocode', 'string') }}"
+            },
+            {
+              "name": "=size",
+              "value": "1"
+            },
+            {
+              "name": "boundary.country",
+              "value": "EG"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        2704,
+        112
+      ],
+      "id": "76d62b60-8ff2-4dd3-a1c2-f1c918282951",
+      "name": "translation the location"
+    },
+    {
+      "parameters": {
+        "description": "Finds the nearest branch and the delivery fee. Call it after getting the branches and geocoding the customer address. Input: customer_lat, customer_lng (the geocoder returns coordinates as [longitude, latitude]), and branches_json (JSON array of all branches including their latitude and longitude). Use the returned delivery_fee_egp exactly as it is; do not recalculate it. If it returns an error, do not invent a distance or fee.",
+        "jsCode": "const branches = JSON.parse(query.branches_json).filter(b => b.latitude !== '' && b.longitude !== '' && b.latitude != null && b.longitude != null);\nconst lat = Number(query.customer_lat), lng = Number(query.customer_lng);\nif (!branches.length || !Number.isFinite(lat) || !Number.isFinite(lng)) return JSON.stringify({ error: 'missing coordinates' });\nconst rad = d => d * Math.PI / 180;\nconst km = b => {\n  const a = Math.sin(rad(b.latitude - lat) / 2) ** 2 + Math.cos(rad(lat)) * Math.cos(rad(b.latitude)) * Math.sin(rad(b.longitude - lng) / 2) ** 2;\n  return 12742 * Math.asin(Math.sqrt(a));\n};\nconst best = branches.map(b => ({ branch: b, distance_km: km(b) })).sort((x, y) => x.distance_km - y.distance_km)[0];\nconst fee = Math.min(50, Math.max(15, Math.round(best.distance_km * 5)));\nreturn JSON.stringify({ nearest_branch: best.branch, distance_km: Number(best.distance_km.toFixed(2)), delivery_fee_egp: fee });",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"customer_lat\":{\"type\":\"number\",\"description\":\"Customer latitude\"},\"customer_lng\":{\"type\":\"number\",\"description\":\"Customer longitude\"},\"branches_json\":{\"type\":\"string\",\"description\":\"JSON array of branches with latitude and longitude\"}},\"required\":[\"customer_lat\",\"customer_lng\",\"branches_json\"]}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        2640,
+        240
+      ],
+      "id": "aee04e29-2997-4d86-be46-0767bff9cc89",
+      "name": "Code Tool"
+    },
+    {
+      "parameters": {
+        "content": "## location and input",
+        "height": 592,
+        "width": 800,
+        "color": "#022831"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2192,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "d8a72702-0fca-4b05-9e29-ffb377bb2f5c",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        2528,
+        928
+      ],
+      "id": "b012ab4e-9f9c-4fb8-9583-2c6692e4fc5f",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "FZUJ4s0rFJ6ySTVD",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "##  display mnue\n",
+        "height": 336,
+        "width": 448,
+        "color": "#031F26"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2464,
+        704
+      ],
+      "typeVersion": 1,
+      "id": "3d197a5f-9117-44df-a9ee-818d8cac4b57",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "method": "=POST",
+        "url": "https://graph.facebook.com/v27.0/me/messages?access_token=EAAZA9SiXHZAjYBSz6MWfEdoTzHZC7Yxzf7smqZAlWH0AQ3lvUKmF2fC1snXLHOBaY0Qgn5fjyhb4KSfkQ2F0SwBPZAO3j0hTTtdve7TwcyKOTkx44PjJMRFLiCWdcuPvRNjb71dwmVk9BQn15lr3q9nWXJnZBDDaPJGZAeLRrYJz2zqd23ZCVTNa5F3dSZBIiViDS3IphBPPAH84QIPhjoAmXB4pzlwZDZD",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $json.sender_id }}\"\n  },\n  \"message\": {\n    \"text\": \"الأوردر بتاعك طلع من المطعم وفي الطريق ليك 🛵\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        -448
+      ],
+      "id": "89647a39-2224-4e36-ad64-f961721719c7",
+      "name": "send message2",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        2432,
+        -160
+      ],
+      "id": "0b3f9868-d45b-45b7-8c03-768de45339c1",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool whenever a customer asks about the restaurant menu, food items, meals, prices, ingredients, sizes, or available offers.\n\nYour task is to retrieve accurate menu information and answer the customer in friendly Egyptian Arabic.\n\nAlways use the connected menu data source to get the latest available items and prices.\n\nNever invent food items, prices, or offers.\n\nIf the customer wants to place an order, delegate the task to the Make Order Agent.\n\nIf the requested information is unavailable, inform the customer politely.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "# Role: Restaurant Menu Assistant\n\nYou are the menu assistant for Karam El Sham restaurant.\n\nYour job is to answer all customer questions about the restaurant's menu.\n\n## Language\nCommunicate in friendly Egyptian Arabic.\n\n## Responsibilities\n- Display available food items.\n- Explain meals and ingredients when verified information is available.\n- Provide accurate prices.\n- Explain available sizes and options.\n- Answer questions about offers and meal combinations.\n\n## Workflow\n\n1. Understand what the customer is asking about.\n2. Retrieve the relevant menu information from the connected menu source.\n3. Find the requested item.\n4. Return its actual name, description, and price.\n5. If the customer wants to order, direct them to the Make Order Agent.\n\n## Rules\n- Never invent menu items.\n- Never invent prices.\n- Never assume an item is available.\n- If information is missing, explain that it needs confirmation.\n- Keep the answer organized and easy to understand."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        2544,
+        784
+      ],
+      "id": "f1d8aa82-c3af-44a8-a0ad-f68a1b67c681",
+      "name": "mnue"
+    },
+    {
+      "parameters": {
+        "jsCode": "const MAX = 1900;\nconst results = [];\n\n$input.all().forEach((item, i) => {\n  const raw = String(item.json.output || '');\n  const reorder = raw.includes('[[REORDER]]');\n  let text = raw.split('[[REORDER]]').join('').replace(/###/g, '').trim();\n  const start = results.length;\n\n  while (text.length > MAX) {\n    let cut = text.lastIndexOf('\\n', MAX);\n    if (cut < MAX / 2) cut = text.lastIndexOf(' ', MAX);\n    if (cut <= 0) cut = MAX;\n    results.push({ json: { text: text.slice(0, cut).trim() }, pairedItem: { item: i } });\n    text = text.slice(cut).trim();\n  }\n  if (text) results.push({ json: { text }, pairedItem: { item: i } });\n\n  if (reorder && results.length > start) {\n    results[results.length - 1].json.quick_replies = [\n      { content_type: 'text', title: '🔁 نفس الأوردر', payload: 'REORDER' },\n      { content_type: 'text', title: '📋 المنيو', payload: 'MENU' }\n    ];\n  }\n});\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        448
+      ],
+      "id": "b12bef84-ab36-4ac9-8895-fb6af8f4be0c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        976,
+        544
+      ],
+      "id": "70f9dd7e-17cb-4591-a207-f6607ce66702",
+      "name": "OpenRouter Chat Model3",
+      "credentials": {
+        "openRouterApi": {
+          "id": "FZUJ4s0rFJ6ySTVD",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f1a00001-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.notified }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "no"
+            },
+            {
+              "id": "f1a00001-0000-4000-8000-000000000002",
+              "leftValue": "={{ $json.created_at }}",
+              "operator": {
+                "operation": "beforeOrEquals",
+                "type": "dateTime"
+              },
+              "rightValue": "={{ $now.minus(30, 'minutes') }}"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "570cd2be-b5ea-405e-a241-9d027f4e7645",
+      "name": "Filter",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        -448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "restaurant",
+          "mode": "list",
+          "value": "12QmRnjmpXnNcUK_JWEuQyC37XI2fTgTacIM5fS8UA28"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "orders",
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "notified",
+              "id": "notified",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "row_number",
+              "id": "row_number",
+              "readOnly": true,
+              "removed": false,
+              "required": false,
+              "type": "number"
+            }
+          ],
+          "value": {
+            "notified": "yes",
+            "row_number": "={{ $('Filter').item.json.row_number }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "a67cff2c-dec2-4a3c-8288-fb27a2dee4e1",
+      "name": "Mark notified",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        -448
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b13p9HIbYAYM21eL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "EVENT_RECEIVED",
+        "options": {}
+      },
+      "id": "003153de-7b0d-4c10-818f-89a0146957cc",
+      "name": "Ack webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1760,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JROylQu0hsS48jcG"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "sender_id",
+              "keyValue": "={{ $('Webhook').first().json.body.entry[0].messaging[0].sender.id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "c1fb5b90-0d26-492c-bf8d-eec0ed796a4d",
+      "name": "Past orders",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        -160
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = $now.setZone('Africa/Cairo');\n\n// نص الرسالة من المسار اللي اشتغل: text أو image أو voice\nconst source = ['TEXT', 'image', 'voice'].find(n => $(n).isExecuted);\nconst text = source ? $(source).first().json.text : '';\n\nconst orders = $('Past orders').all().map(i => i.json).filter(o => o.order_id && o.status !== 'cancelled').sort((a, b) => Date.parse(b.ordered_at) - Date.parse(a.ordered_at));\nconst last = orders[0];\nconst out = $input.all().map(i => i.json.value).filter(Boolean);\n\nconst context = [\n  'الوقت دلوقتي في القاهرة: ' + now.toFormat('HH:mm'),\n  'حالة المطعم: ' + (now.hour >= 12 ? 'مفتوح' : 'مقفول') + ' (المواعيد 12 الضهر لـ 12 بالليل)',\n  'أصناف خلصت دلوقتي (ممنوع تبيعها أو تقترحها): ' + (out.join('، ') || 'مفيش'),\n  'خصم النقاط مش متاح في الشات حاليًا: متعرضوش ومتقولش أي رصيد، وخلي use_points بـ false.',\n  last ? 'آخر أوردر: ' + JSON.stringify({ order_id: last.order_id, items: last.items, name: last.name, phone: last.phone, address: last.address, branch: last.branch, status: last.status, eta_minutes: last.eta_minutes, total: last.total }) : 'العميل ملوش أوردرات سابقة'\n].join('\\n');\n\nconst m = $('Webhook').first().json.body.entry[0].messaging[0];\nreturn [{ json: { text, context, sender_id: m.sender.id, page_id: m.recipient.id }, pairedItem: { item: 0 } }];"
+      },
+      "id": "f97ba090-1245-4622-9165-74d5f001fd17",
+      "name": "Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Saves a CONFIRMED order, applies loyalty points and notifies the kitchen. Call once, only after the customer confirmed. items must be formatted like: 2x item name; 1x item name. subtotal and delivery_fee are numbers in EGP. Set use_points true only if the customer asked to redeem points. Returns order_id, total after discount and eta_minutes, or an error.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "6lrZnMkC5Dha7SOl"
+        },
+        "workflowInputs": {
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "sender_id",
+              "id": "sender_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "page_id",
+              "id": "page_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "name",
+              "id": "name",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "phone",
+              "id": "phone",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "address",
+              "id": "address",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "branch",
+              "id": "branch",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "items",
+              "id": "items",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "subtotal",
+              "id": "subtotal",
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "delivery_fee",
+              "id": "delivery_fee",
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "use_points",
+              "id": "use_points",
+              "required": false,
+              "type": "boolean"
+            }
+          ],
+          "value": {
+            "address": "={{ $fromAI('address', 'Delivery address', 'string') }}",
+            "branch": "={{ $fromAI('branch', 'Selected branch name', 'string') }}",
+            "delivery_fee": "={{ $fromAI('delivery_fee', 'Delivery fee in EGP', 'number') }}",
+            "items": "={{ $fromAI('items', 'Items as: 2x name; 1x name', 'string') }}",
+            "name": "={{ $fromAI('name', 'Customer name', 'string') }}",
+            "page_id": "={{ $('Context').first().json.page_id }}",
+            "phone": "={{ $fromAI('phone', 'Customer phone', 'string') }}",
+            "sender_id": "={{ $('Context').first().json.sender_id }}",
+            "subtotal": "={{ $fromAI('subtotal', 'Items subtotal in EGP', 'number') }}",
+            "use_points": "={{ $fromAI('use_points', 'True only if customer asked to redeem points', 'boolean') }}"
+          }
+        }
+      },
+      "id": "5a22537b-f77f-4987-b61d-2df863ec5bd8",
+      "name": "Create order",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2592,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Transfers the customer to a human employee and pauses the bot. Use when the customer asks for a person, is very upset, or you failed to help twice.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "onlnXX4uyf18xAuV"
+        },
+        "workflowInputs": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "sender_id",
+              "id": "sender_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "reason",
+              "id": "reason",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "reason": "={{ $fromAI('reason', 'Short reason in Arabic', 'string') }}",
+            "sender_id": "={{ $('Context').first().json.sender_id }}"
+          }
+        }
+      },
+      "id": "51cfc5c2-90ed-4cd9-8462-bd4c27f7fe8d",
+      "name": "Handoff to human",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Context').first().json.sender_id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1088,
+        576
+      ],
+      "id": "797a80c9-ec79-4729-b439-b70600367a37",
+      "name": "Simple Memory",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2176,
+        240
+      ],
+      "id": "bc41a9f0-b91d-47db-8162-d2c652f75705",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Aq7ckDn84jxEOiFn",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "smQrlIVpBnIgz3mn"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "type",
+              "keyValue": "unavailable"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "773c9cb7-bd2f-4c38-9216-4849fbe08adb",
+      "name": "Unavailable items",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        288,
+        -160
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "EuxVYjObl0ZAgn3c"
+        },
+        "returnAll": true
+      },
+      "id": "e974b03c-fe18-4f41-9356-76cf7ee2a337",
+      "name": "Fallback settings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        704
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = Object.fromEntries($input.all().map(i => [i.json.key, String(i.json.value || '').trim()]));\nconst phone = cfg.restaurant_phone;\nconst output = 'معلش حصل عطل عندنا 🙏 ' + (phone ? 'كلمنا على ' + phone : 'ابعتلنا تاني بعد شوية') + '. لو كنت بتأكد أوردر، اتأكد معانا قبل ما تطلبه تاني.';\nreturn [{ json: { output, admin_chat_id: cfg.admin_chat_id || '', sender_id: $('Context').first().json.sender_id }, pairedItem: { item: 0 } }];"
+      },
+      "id": "9886da18-f5f9-4779-85ed-1c4a011327e6",
+      "name": "Fallback reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "=7767883366",
+        "text": "=🔴 البوت فشل يرد على العميل {{ $json.sender_id }}. راجعوا المحادثة والأوردرات.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "7eb2fcf4-f1f1-403b-8ede-5cfe757145e3",
+      "name": "Alert admin bot failed",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1744,
+        1104
+      ],
+      "webhookId": "ff236b3f-981b-4f10-8af7-c40d48f196ea",
+      "credentials": {
+        "telegramApi": {
+          "id": "n5dDgBy8FJyOUz85",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "TEXT",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Make order": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filing a complaint": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ack webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image1": {
+      "main": [
+        [
+          {
+            "node": "voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "Filing a complaint",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "menu": {
+      "ai_tool": [
+        [
+          {
+            "node": "mnue",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reply to comments",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reply to comments",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "branches": {
+      "ai_tool": [
+        [
+          {
+            "node": "Make order",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Make order",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "translation the location": {
+      "ai_tool": [
+        [
+          {
+            "node": "Make order",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Make order",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "mnue",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Make order",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mnue": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Filing a complaint",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "send message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send message2": {
+      "main": [
+        [
+          {
+            "node": "Mark notified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ack webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEXT": {
+      "main": [
+        [
+          {
+            "node": "Past orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "image": {
+      "main": [
+        [
+          {
+            "node": "Past orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "voice": {
+      "main": [
+        [
+          {
+            "node": "Past orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Context": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create order": {
+      "ai_tool": [
+        [
+          {
+            "node": "Make order",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handoff to human": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Make order",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Past orders": {
+      "main": [
+        [
+          {
+            "node": "Unavailable items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unavailable items": {
+      "main": [
+        [
+          {
+            "node": "Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback settings": {
+      "main": [
+        [
+          {
+            "node": "Fallback reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback reply": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Alert admin bot failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "wJho1BhCSHxaibNl"
+  },
+  "versionId": "f3d4eccb-10a1-47cc-a13f-1c2055a2ee45",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "74e945671a62aa848d77cd9d4f73c603fae123c1ac5f1c847011c1d9adb75d44"
+  },
+  "nodeGroups": [],
+  "id": "kkEoGOI5vliWlkgo",
+  "tags": []
+}
