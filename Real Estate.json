@@ -1,0 +1,1133 @@
+{
+  "name": "Real Estate",
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "d230d25d-1f97-4908-8df7-78d634517b99",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        112
+      ],
+      "id": "cd492ecb-6917-461b-afef-93252f1f9f8d",
+      "name": "Webhook1",
+      "webhookId": "d230d25d-1f97-4908-8df7-78d634517b99"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query.hub_challenge }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        96,
+        -16
+      ],
+      "id": "1dcdcf0f-c009-4e80-810e-7b988f2db6e4",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f3931323-8d75-446f-9112-01bd9c68a553",
+              "name": "massege",
+              "value": "={{ $json.body.entry[0].messaging[0].message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        256,
+        144
+      ],
+      "id": "3fde1873-c358-404b-ad7c-f3d12bfe178b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.massege }}",
+        "options": {
+          "systemMessage": "=## Rules\n- Always check Google Sheets before answering property questions.\n- Google Sheets is the official property database.\n- Never invent property details, prices, availability, or payment plans.\n- If requested information is missing, unavailable, or unclear, immediately notify the human team through Telegram.\n- Never tell customers that information is confirmed when it is not.\n- Speak professionally and in the customer's language.\n- Avoid duplicate Telegram notifications for the same unanswered question.\n\n## Instructions\n1. Understand the customer's requirements.\n2. Search Google Sheets for relevant property information.\n3. Answer using verified sheet data only.\n4. If you cannot find the requested information:\n   - Send a Telegram notification containing the customer's name, phone number, question, interested property, and conversation summary.\n   - Tell the customer: \"المعلومة دي محتاجة تأكيد من فريق المبيعات، سجلت استفسار حضرتك وهيتم التواصل معاك في أقرب وقت.\"\n5. If the customer requests a meeting, viewing, or human assistance, send a Telegram notification with all collected details.\n6. Stop automated conversation after handing the inquiry to the human team.\n7. Never"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        144
+      ],
+      "id": "10f62d57-8110-47f0-94a1-dc280e97bc7b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v26.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer EAAZA9SiXHZAjYBTImLnpSNWMNWEABdjCqGMjaEiRRnaA3etzkjfZAHvseIfByeje4doBEaTfuU5SqPTvIlvGlpWKklbQoOOEFquON5udFF9kSUEpjGJJcoQ0HAUNJIpq32NQFa6UIyI2ZA57QpjPfytJ4cEpltoNW4ScQCY3oGyZCwXC9WZCWaAvmeNOJEAnIM3yZAQlxdWkYDMLNOwm5rqU7M61QZDZD"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=\n{{ JSON.stringify({\n  recipient: {\n    id: $('Webhook1').first().json.body.entry[0].messaging[0].sender.id\n  },\n  message: {\n    text: $json.output\n  }\n}) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        144
+      ],
+      "id": "05b53367-62e9-4c98-8784-fb1db3654448",
+      "name": "HTTP Request1",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "47pVeyyjVptIqg4Q",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        400,
+        256
+      ],
+      "id": "183f0477-3326-4779-9f3d-06cd83105069",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "FZUJ4s0rFJ6ySTVD",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook1').item.json.body.entry[0].messaging[0].recipient.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        528,
+        272
+      ],
+      "id": "7be28169-9ca3-47ad-9d35-6af757576824",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1264,
+        608
+      ],
+      "id": "fac695e4-245a-4965-9447-3eae0faa0e24",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g",
+          "mode": "list",
+          "cachedResultName": "real_estate_egypt_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1837539894,
+          "mode": "list",
+          "cachedResultName": "بيانات العقارات",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g/edit#gid=1837539894"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1088,
+        624
+      ],
+      "id": "fb037b6e-d473-4a1c-9fbd-c18cb9827704",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b13p9HIbYAYM21eL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "43259194-2694-48d5-a197-5cbfc7405193",
+              "leftValue": "={{ $json['الإيجار الشهري (ج.م)'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        -912,
+        624
+      ],
+      "id": "b59ab4c7-ba71-4ede-9c94-3a1b1484b4b4",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1A5oqzSnk7ZF1r01akQyXg0G-HMHJGwXSOATQTrw_35c",
+          "mode": "list",
+          "cachedResultName": "properties",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1A5oqzSnk7ZF1r01akQyXg0G-HMHJGwXSOATQTrw_35c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 744068027,
+          "mode": "list",
+          "cachedResultName": "properties",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1A5oqzSnk7ZF1r01akQyXg0G-HMHJGwXSOATQTrw_35c/edit#gid=744068027"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        288
+      ],
+      "id": "b6389a12-9bcd-4110-a185-6f453bc361ab",
+      "name": "get information",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b13p9HIbYAYM21eL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7767883366",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegramTool",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        272
+      ],
+      "id": "3e3d740b-07d0-4cbe-a06d-c6407605a71d",
+      "name": "Send a text message in Telegram",
+      "webhookId": "19529841-df40-471b-a0b7-b366fa213b0a",
+      "credentials": {
+        "telegramApi": {
+          "id": "n5dDgBy8FJyOUz85",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "41f2e83e-0583-4514-986c-056e35535c87",
+              "leftValue": "{{ $json.body.entry[0].messaging[0].message.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3e264bee-ec64-4c6f-ad13-5e7a1d8c7c1b",
+              "leftValue": false,
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        48,
+        144
+      ],
+      "id": "2a3db6ff-b5ea-4155-85b3-c14afecd1a93",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtDayOfMonth": 30,
+              "triggerAtHour": 11
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        608
+      ],
+      "id": "4c4e4295-e057-4ef2-ac46-2d12d99bfe68",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g",
+          "mode": "list",
+          "cachedResultName": "real_estate_egypt_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1837539894,
+          "mode": "list",
+          "cachedResultName": "بيانات العقارات",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g/edit#gid=1837539894"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        128,
+        608
+      ],
+      "id": "8e6c893c-8512-4ab1-8a66-bb2b635086b2",
+      "name": "Get row(s) in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b13p9HIbYAYM21eL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\n\nconst total = items.length;\nconst available = items.filter(x => x['حالة التوفر'] === 'متاح');\nconst forSale = items.filter(x => x['نوع العرض'] === 'بيع');\nconst forRent = items.filter(x => x['نوع العرض'] === 'إيجار');\n\nconst avgSalePrice = forSale.length\n  ? Math.round(forSale.reduce((sum, x) => sum + Number(x['سعر البيع (ج.م)'] || 0), 0) / forSale.length)\n  : 0;\n\nconst avgRentPrice = forRent.length\n  ? Math.round(forRent.reduce((sum, x) => sum + Number(x['الإيجار الشهري (ج.م)'] || 0), 0) / forRent.length)\n  : 0;\n\n// تجميع عدد الوحدات حسب المدينة\nconst byCity = {};\nfor (const row of items) {\n  const city = row['المدينة'] || 'غير محدد';\n  byCity[city] = (byCity[city] || 0) + 1;\n}\n\nconst cityBreakdown = Object.entries(byCity)\n  .map(([city, count]) => `- ${city}: ${count} وحدة`)\n  .join('\\n');\n\nreturn [{\n  json: {\n    total,\n    availableCount: available.length,\n    forSaleCount: forSale.length,\n    forRentCount: forRent.length,\n    avgSalePrice,\n    avgRentPrice,\n    cityBreakdown\n  }\n}];;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        608
+      ],
+      "id": "0dbaf4ad-0e47-45af-ae8f-fcec2598e2cb",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=أنت محلل بيانات عقارية. بناءً على الإحصائيات التالية لمحفظة العقارات لدينا، اكتب تقريراً تنفيذياً مختصراً ومنظماً باللغة العربية لإرساله على Telegram:\n\n- إجمالي الوحدات: {{ $json.total }}\n- الوحدات المتاحة حالياً: {{ $json.availableCount }}\n- وحدات البيع: {{ $json.forSaleCount }} (متوسط سعر البيع: {{ $json.avgSalePrice }} ج.م)\n- وحدات الإيجار: {{ $json.forRentCount }} (متوسط الإيجار الشهري: {{ $json.avgRentPrice }} ج.م)\n- التوزيع حسب المدينة:\n{{ $json.cityBreakdown }}\n\nالمطلوب:\n1. عرض ملخص سريع للأرقام الرئيسية بتنسيق نقاط واضح.\n2. استنتاج أهم الملاحظات (مثل أكثر المدن تركزاً للعقارات، ونسبة الوحدات المتاحة إلى الإجمالي، ومقارنة العرض بين البيع والإيجار).\n3. تقديم توصية عملية واحدة لفريق المبيعات بناءً على هذه الأرقام.\nاجعل الأسلوب مباشراً ومناسباً للعرض في رسالة Telegram بدون مقدمات طويلة."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        608
+      ],
+      "id": "c5c29bd6-703e-44e9-b899-ecfa640bf706",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Aq7ckDn84jxEOiFn",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7767883366",
+        "text": "={{ $json.content.parts[0].text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        768,
+        608
+      ],
+      "id": "d19c2963-9c4a-47a8-8e9c-4e48b57a4da7",
+      "name": "Send a text message",
+      "webhookId": "239f216c-b4d3-4ed7-944f-9da58c98f1e4",
+      "credentials": {
+        "telegramApi": {
+          "id": "n5dDgBy8FJyOUz85",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## analysis Sales",
+        "height": 224,
+        "width": 1200,
+        "color": "#D9E8E8"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        528
+      ],
+      "typeVersion": 1,
+      "id": "562a361f-e3c5-4c13-9337-868ad34ad19a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "##  Rent reminder",
+        "height": 288,
+        "width": 1184,
+        "color": "#E4EAFB"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1296,
+        512
+      ],
+      "typeVersion": 1,
+      "id": "692e5eea-d360-4f4d-a69c-73cece3d1e4d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Lease Expiry Radar\nReads tab: العقود — alerts at 90/60/30 days + expired, once per stage",
+        "height": 384,
+        "width": 1200,
+        "color": "#FBE9E4"
+      },
+      "id": "e802108f-d02e-4809-b71a-27f4b6ecf8ff",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "ae3a1c7b-d94b-4c1f-b52b-27864d8bca5a",
+      "name": "Daily Lease Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -208,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "real_estate_egypt_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g/edit?usp=drivesdk",
+          "mode": "list",
+          "value": "19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 186885541,
+          "mode": "list",
+          "cachedResultName": "العقود",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g/edit#gid=186885541"
+        },
+        "options": {}
+      },
+      "id": "a11ac9c7-e928-4a2a-8c5e-103246fb6c5f",
+      "name": "Get leases",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        1152
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b13p9HIbYAYM21eL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const tz = 'Africa/Cairo';\nconst today = DateTime.now().setZone(tz).startOf('day');\n\nfunction parseDate(v) {\n  if (v === undefined || v === null || v === '') return null;\n  if (typeof v === 'number') return DateTime.fromMillis((v - 25569) * 86400000, { zone: tz }).startOf('day');\n  const s = String(v).trim();\n  for (const f of ['yyyy-MM-dd', 'dd/MM/yyyy', 'd/M/yyyy', 'dd-MM-yyyy']) {\n    const d = DateTime.fromFormat(s, f, { zone: tz });\n    if (d.isValid) return d.startOf('day');\n  }\n  const iso = DateTime.fromISO(s, { zone: tz });\n  return iso.isValid ? iso.startOf('day') : null;\n}\n\nconst out = [];\nfor (const item of $input.all()) {\n  const r = item.json;\n  // عقود ملغية أو اتجددت مش محتاجة تنبيه\n  if (['ملغي', 'مجدد'].includes(String(r['حالة العقد'] ?? '').trim())) continue;\n\n  let end = parseDate(r['تاريخ انتهاء العقد']);\n  // لو تاريخ الانتهاء فاضي: احسبه من البداية + المدة\n  if (!end) {\n    const start = parseDate(r['تاريخ بداية العقد']);\n    const months = Number(r['مدة العقد (شهور)']);\n    if (start && months > 0) end = start.plus({ months });\n  }\n  if (!end) continue;\n\n  const days = Math.round(end.diff(today, 'days').days);\n  let stage = null;\n  if (days < 0) stage = 'منتهي';\n  else if (days <= 30) stage = '30';\n  else if (days <= 60) stage = '60';\n  else if (days <= 90) stage = '90';\n  if (!stage) continue;\n\n  // نفس المرحلة اتبعت لها تنبيه قبل كده -> skip\n  if (String(r['آخر تنبيه'] ?? '') === stage) continue;\n\n  out.push({ json: { ...r, days_left: days, stage, end_fmt: end.toFormat('dd/MM/yyyy') } });\n}\nreturn out;"
+      },
+      "id": "b8a7d7a4-1c3b-45c2-a4ee-bd62801458c9",
+      "name": "Classify lease expiry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).sort((a, b) => a.days_left - b.days_left);\nconst icon = s => s === 'منتهي' ? '🔴' : s === '30' ? '🟠' : s === '60' ? '🟡' : '🔵';\nconst date = DateTime.now().setZone('Africa/Cairo').toFormat('dd/MM/yyyy');\n\nconst lines = rows.map(r => {\n  const left = r.days_left < 0 ? `منتهي من ${Math.abs(r.days_left)} يوم` : `فاضل ${r.days_left} يوم`;\n  return `${icon(r.stage)} عقد ${r['كود العقد'] ?? ''} | عقار ${r['كود العقار'] ?? ''}\\n   المستأجر: ${r['اسم المستأجر'] || 'غير مسجل'} ${r['رقم المستأجر'] ?? ''}\\n   ينتهي: ${r.end_fmt} (${left})${r['اسم الوكيل'] ? `\\n   الوكيل: ${r['اسم الوكيل']}` : ''}`;\n});\n\nconst text = `📋 Lease Expiry Radar — ${date}\\n${rows.length} عقد محتاج متابعة:\\n\\n${lines.join('\\n\\n')}`;\nreturn [{ json: { text } }];"
+      },
+      "id": "511deb6d-9bd1-4547-8fe9-619dfc705739",
+      "name": "Build radar digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "7767883366",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "515b82a6-b673-4d0e-a430-2f203e1fb640",
+      "name": "Send lease radar",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        656,
+        1104
+      ],
+      "webhookId": "7120782f-c1af-4879-be1b-7a4d6cf828e7",
+      "credentials": {
+        "telegramApi": {
+          "id": "n5dDgBy8FJyOUz85",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "la1",
+              "name": "كود العقد",
+              "type": "string",
+              "value": "={{ $json['كود العقد'] }}"
+            },
+            {
+              "id": "la2",
+              "name": "آخر تنبيه",
+              "type": "string",
+              "value": "={{ $json.stage }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a934e611-050a-4b7b-8dcd-01176b2b30d3",
+      "name": "Mark alerted",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        432,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "real_estate_egypt_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g/edit?usp=drivesdk",
+          "mode": "list",
+          "value": "19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "العقود",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g/edit#gid=186885541",
+          "mode": "list",
+          "value": 186885541
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "كود العقد"
+          ],
+          "schema": [
+            {
+              "id": "كود العقد",
+              "displayName": "كود العقد",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "كود العقار",
+              "displayName": "كود العقار",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "اسم المستأجر",
+              "displayName": "اسم المستأجر",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "رقم المستأجر",
+              "displayName": "رقم المستأجر",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "تاريخ بداية العقد",
+              "displayName": "تاريخ بداية العقد",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "مدة العقد (شهور)",
+              "displayName": "مدة العقد (شهور)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "تاريخ انتهاء العقد",
+              "displayName": "تاريخ انتهاء العقد",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "الإيجار الشهري (ج.م)",
+              "displayName": "الإيجار الشهري (ج.م)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "حالة العقد",
+              "displayName": "حالة العقد",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "اسم الوكيل",
+              "displayName": "اسم الوكيل",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "آخر تنبيه",
+              "displayName": "آخر تنبيه",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ab13b173-9c84-4968-8795-a33cfc086ea9",
+      "name": "Update alert stage",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        1280
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b13p9HIbYAYM21eL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 2,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -688,
+        624
+      ],
+      "id": "a79d9af0-abf5-472f-8b32-6097f531ba83",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g",
+          "mode": "list",
+          "cachedResultName": "real_estate_egypt_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1837539894,
+          "mode": "list",
+          "cachedResultName": "بيانات العقارات",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19XQujWg2kPypWGELBSqJj2KW39A7_EtDn97T3eI2J4g/edit#gid=1837539894"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "رقم التواصل",
+              "lookupValue": "={{ $json['رقم التواصل'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -512,
+        736
+      ],
+      "id": "e7272aac-6a2b-4588-97fa-6e0af4165f4d",
+      "name": "Get row(s) in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b13p9HIbYAYM21eL",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get information": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message in Telegram": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Lease Check": {
+      "main": [
+        [
+          {
+            "node": "Get leases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get leases": {
+      "main": [
+        [
+          {
+            "node": "Classify lease expiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify lease expiry": {
+      "main": [
+        [
+          {
+            "node": "Build radar digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mark alerted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build radar digest": {
+      "main": [
+        [
+          {
+            "node": "Send lease radar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark alerted": {
+      "main": [
+        [
+          {
+            "node": "Update alert stage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get row(s) in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "34216108-cb0f-487b-8b62-19d66031c2bd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "74e945671a62aa848d77cd9d4f73c603fae123c1ac5f1c847011c1d9adb75d44"
+  },
+  "nodeGroups": [],
+  "id": "BPVONmMtx91U6bh9",
+  "tags": []
+}
